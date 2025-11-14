@@ -27,6 +27,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Module = window.Module || { };
 Module.preRun = Module.preRun || [ ];
 
+// Define isFullscreen early to ensure it's available
+window.isFullscreen = function() {
+    return document.fullscreenElement ? 1 : 0;
+};
+
 (function () {
 
     /***************************************************************************
@@ -544,23 +549,27 @@ Module.preRun = Module.preRun || [ ];
 
     const contextContainer = document.getElementById('ContextContainer');
 
-    document.getElementById('ContextButton').addEventListener('click', function (e) {
-        if (menu.style.display == 'none') {
-            menu.style.display = 'block';
-            contextContainer.classList.add("shown");
-        } else {
-            menu.style.display = 'none';
-            contextContainer.classList.remove("shown");
-        }
-        e.preventDefault();
-    });
+    const contextButton = document.getElementById('ContextButton');
 
-    menu.addEventListener('click', function (e) {
-        if (e.target.tagName == 'A') {
-            // Close context menu when a menu item is selected
-            menu.style.display = 'none';
-        }
-    });
+    if (contextButton && menu && contextContainer) {
+        contextButton.addEventListener('click', function (e) {
+            if (menu.style.display == 'none') {
+                menu.style.display = 'block';
+                contextContainer.classList.add("shown");
+            } else {
+                menu.style.display = 'none';
+                contextContainer.classList.remove("shown");
+            }
+            e.preventDefault();
+        });
+
+        menu.addEventListener('click', function (e) {
+            if (e.target.tagName == 'A') {
+                // Close context menu when a menu item is selected
+                menu.style.display = 'none';
+            }
+        });
+    }
 
     async function onSavegamesImport(input) {
         reader = new FileReader();
@@ -883,7 +892,6 @@ Module.preRun = Module.preRun || [ ];
     let lastFullscreenTime = 0;
 
     function isFullscreen() {
-        let now = +new Date();
         return document.fullscreenElement ? 1 : 0;
     }
 
