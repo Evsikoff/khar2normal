@@ -35,6 +35,17 @@
 
     body, html {
       overscroll-behavior: none;
+      /* Отключение выделения текста на всех устройствах */
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      /* Отключение контекстного меню и всплывающих подсказок на iOS */
+      -webkit-touch-callout: none;
+      /* Отключение подсветки при тапе на мобильных устройствах */
+      -webkit-tap-highlight-color: transparent;
+      /* Отключение перетаскивания */
+      -webkit-user-drag: none;
     }
 
     #canvas, #overlayDiv {
@@ -161,6 +172,43 @@
               navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'all' });
           }
       }
+
+      // Отключение выделения текста и контекстного меню на мобильных устройствах
+      document.addEventListener('DOMContentLoaded', function() {
+          // Отключение контекстного меню для всего документа
+          document.addEventListener('contextmenu', function(e) {
+              e.preventDefault();
+              return false;
+          }, { passive: false });
+
+          // Отключение выделения текста
+          document.addEventListener('selectstart', function(e) {
+              e.preventDefault();
+              return false;
+          }, { passive: false });
+
+          // Отключение перетаскивания
+          document.addEventListener('dragstart', function(e) {
+              e.preventDefault();
+              return false;
+          }, { passive: false });
+
+          // Дополнительная защита от долгого нажатия на iOS/Android
+          let longPressTimer;
+          document.addEventListener('touchstart', function(e) {
+              longPressTimer = setTimeout(function() {
+                  e.preventDefault();
+              }, 500);
+          }, { passive: false });
+
+          document.addEventListener('touchend', function() {
+              clearTimeout(longPressTimer);
+          });
+
+          document.addEventListener('touchmove', function() {
+              clearTimeout(longPressTimer);
+          });
+      });
   </script>
   <script src="renpy-pre.js"></script>
   <script async type="text/javascript" src="renpy.js"></script>
