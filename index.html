@@ -209,6 +209,96 @@
               clearTimeout(longPressTimer);
           });
       });
+
+      // Управление звуком при потере фокуса страницы
+      (function() {
+          let audioContexts = [];
+          let isMuted = false;
+
+          // Перехватываем создание AudioContext
+          const OriginalAudioContext = window.AudioContext || window.webkitAudioContext;
+          if (OriginalAudioContext) {
+              const AudioContextProxy = function() {
+                  const ctx = new OriginalAudioContext(...arguments);
+                  audioContexts.push(ctx);
+                  console.log('AudioContext created, total:', audioContexts.length);
+                  return ctx;
+              };
+              AudioContextProxy.prototype = OriginalAudioContext.prototype;
+              window.AudioContext = AudioContextProxy;
+              if (window.webkitAudioContext) {
+                  window.webkitAudioContext = AudioContextProxy;
+              }
+          }
+
+          function muteAllAudio() {
+              if (isMuted) return;
+              console.log('Muting audio, contexts:', audioContexts.length);
+
+              audioContexts.forEach(ctx => {
+                  if (ctx.state === 'running') {
+                      ctx.suspend().then(() => {
+                          console.log('AudioContext suspended');
+                      }).catch(err => {
+                          console.error('Error suspending AudioContext:', err);
+                      });
+                  }
+              });
+
+              // Также отключаем все HTML audio/video элементы
+              document.querySelectorAll('audio, video').forEach(elem => {
+                  if (!elem.paused) {
+                      elem.dataset.wasPlaying = 'true';
+                      elem.pause();
+                  }
+              });
+
+              isMuted = true;
+          }
+
+          function unmuteAllAudio() {
+              if (!isMuted) return;
+              console.log('Unmuting audio, contexts:', audioContexts.length);
+
+              audioContexts.forEach(ctx => {
+                  if (ctx.state === 'suspended') {
+                      ctx.resume().then(() => {
+                          console.log('AudioContext resumed');
+                      }).catch(err => {
+                          console.error('Error resuming AudioContext:', err);
+                      });
+                  }
+              });
+
+              // Восстанавливаем воспроизведение HTML audio/video элементов
+              document.querySelectorAll('audio, video').forEach(elem => {
+                  if (elem.dataset.wasPlaying === 'true') {
+                      elem.play().catch(err => console.log('Could not resume playback:', err));
+                      delete elem.dataset.wasPlaying;
+                  }
+              });
+
+              isMuted = false;
+          }
+
+          function handleVisibilityChange() {
+              const shouldMute = document.hidden || !document.hasFocus();
+              console.log('Visibility changed - hidden:', document.hidden, 'hasFocus:', document.hasFocus(), 'shouldMute:', shouldMute);
+
+              if (shouldMute) {
+                  muteAllAudio();
+              } else {
+                  unmuteAllAudio();
+              }
+          }
+
+          // Слушаем события изменения видимости страницы
+          document.addEventListener('visibilitychange', handleVisibilityChange);
+          window.addEventListener('blur', handleVisibilityChange);
+          window.addEventListener('focus', handleVisibilityChange);
+
+          console.log('Audio mute handlers initialized');
+      })();
   </script>
   <script src="renpy-pre.js"></script>
   <script async type="text/javascript" src="renpy.js"></script>

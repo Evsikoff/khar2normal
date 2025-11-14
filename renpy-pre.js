@@ -975,77 +975,10 @@ window.isFullscreen = function() {
     };
 
 
-    /***************************************************************************
-     * Audio control on page visibility/focus change.
-     **************************************************************************/
 
-    let previousVolumes = null;
-    let audioMuted = false;
 
-    /**
-     * Update audio state based on page visibility and window focus.
-     */
-    function updateAudioState() {
-        const shouldMute = document.hidden || !document.hasFocus();
 
-        if (shouldMute && !audioMuted) {
-            muteAudio();
-        } else if (!shouldMute && audioMuted) {
-            unmuteAudio();
-        }
-    }
 
-    /**
-     * Mute all audio channels and save current volumes.
-     */
-    function muteAudio() {
-        if (audioMuted) return;
 
-        renpy_exec(`
-import renpy
-result = {
-    'music': renpy.music.get_volume('music'),
-    'sound': renpy.music.get_volume('sound'),
-    'voice': renpy.music.get_volume('voice')
-}
-        `).then(volumes => {
-            previousVolumes = volumes;
-
-            renpy_exec(`
-import renpy
-renpy.music.set_volume(0.0, channel='music')
-renpy.music.set_volume(0.0, channel='sound')
-renpy.music.set_volume(0.0, channel='voice')
-            `).catch(err => console.error('Error muting audio:', err));
-
-            audioMuted = true;
-        }).catch(err => {
-            // Game may not be initialized yet
-            console.log('Cannot get volumes yet:', err);
-        });
-    }
-
-    /**
-     * Restore audio volumes to previous levels.
-     */
-    function unmuteAudio() {
-        if (!audioMuted || !previousVolumes) return;
-
-        renpy_exec(`
-import renpy
-renpy.music.set_volume(${previousVolumes.music}, channel='music')
-renpy.music.set_volume(${previousVolumes.sound}, channel='sound')
-renpy.music.set_volume(${previousVolumes.voice}, channel='voice')
-        `).then(() => {
-            audioMuted = false;
-        }).catch(err => console.error('Error unmuting audio:', err));
-    }
-
-    // Listen to page visibility changes (tab switching, tab overview menu)
-    document.addEventListener('visibilitychange', updateAudioState);
-
-    // Listen to window focus changes (window minimizing)
-    window.addEventListener('blur', updateAudioState);
-    window.addEventListener('focus', updateAudioState);
 
 })();
