@@ -324,7 +324,7 @@ window.isFullscreen = function() {
         if (dataDownloaded < dataSize || gameZipSize == 0) {
             if (!dataPrompt) {
                 printMessage("");
-                printMessage("Downloading engine...");
+                printMessage("Загрузка движка...");
                 dataPrompt = true;
             }
 
@@ -334,7 +334,7 @@ window.isFullscreen = function() {
 
         if (!gameZipPrompt) {
             printMessage("");
-            printMessage("Downloading game data...");
+            printMessage("Загрузка игровых данных...");
             gameZipPrompt = true;
         }
 
@@ -584,10 +584,10 @@ window.isFullscreen = function() {
                         printMessage("Warning: cannot import savegames: write error: " + err.message );
                     } else {
                         renpy_exec('renpy.loadsave.location.scan()').then(result => {
-                            printMessage("Saves imported successfully.");
+                            printMessage("Сохранения импортированы успешно");
                         }).catch(error => {
                             console.error('Cannot rescan saves folder:', error);
-                            printMessage("Saves imported - restart game to apply.");
+                            printMessage("Сохранения импортированы успешно - перезапустите игру, чтобы они применились.");
                         });
                     }
                 });
@@ -669,7 +669,7 @@ window.isFullscreen = function() {
             }
 
             printMessage("");
-            printMessage("Preloading game files into browser cache...")
+            printMessage("Предварительная загрузка игровых файлов в кэш браузера...")
             progress(0, catalog.files.length);
 
             for (let i = 0; i < catalog.files.length; i++) {
